@@ -1,33 +1,49 @@
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
 name = "pcs-annotator"
-version = "0.2.3"
-authors = [
-    { name = "Sina Salimian", email = "sina99.sn@gmail.com" }
-]
-description = "A Python library for classification tasks using multiple LLMs "
+version = "2.0.0"
+description = "Perceived Confidence Scoring (PCS) for black-box LLMs on text classification, C/C++ vulnerability classification and C/C++ bug localization"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "Anik Islam" },
+    { name = "Sina Salimian" },
+    { name = "Gias Uddin" },
+    { name = "Shaina Raza" },
+    { name = "Henry Leung" },
+]
+keywords = ["llm", "confidence", "uncertainty", "metamorphic testing", "vulnerability detection", "bug localization"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-license = "MIT"
-license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "langchain",
-    "python-dotenv",
-    "langchain-groq",
-    "langchain_openai",
-    "langchain-anthropic",
-    "langchain-community",
-    "langchain-huggingface"
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "requests>=2.28",
 ]
+
 [project.urls]
 Homepage = "https://github.com/salsina/PCS-Python-Library"
 Issues = "https://github.com/salsina/PCS-Python-Library/issues"
+Changelog = "https://github.com/salsina/PCS-Python-Library/blob/main/CHANGELOG.md"
 
+[project.optional-dependencies]
+code = ["tree-sitter>=0.23", "tree-sitter-c>=0.23", "tree-sitter-cpp>=0.23"]
+eval = ["scikit-learn>=1.3", "pandas>=2.0"]
+
+[project.scripts]
+pcs-annotator = "pcs_annotator.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pcs_annotator"]
+
+[tool.hatch.build.targets.sdist]
+include = ["pcs_annotator", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE"]
