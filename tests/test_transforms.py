@@ -86,6 +86,16 @@ class TestTextTransforms(unittest.TestCase):
         empty = text_transforms(FunctionBackend(lambda m: None))
         self.assertEqual(empty[1].apply("x"), "x")
 
+    def test_prompt_sets(self):
+        from pcs_annotator.transforms.text import ORIGINAL_PROMPTS, PROMPTS
+        rw = FunctionBackend(lambda m: "new text: x")
+        self.assertEqual([t.prompt for t in text_transforms(rw)], list(PROMPTS.values()))
+        self.assertEqual([t.prompt for t in text_transforms(rw, prompts="original")], list(ORIGINAL_PROMPTS.values()))
+        self.assertTrue(all(p.count("{text}") == 1 and p.format(text="T").endswith("Original Text:\nT")
+                            for p in [*PROMPTS.values(), *ORIGINAL_PROMPTS.values()]))
+        with self.assertRaises(ValueError):
+            text_transforms(rw, prompts="b3")
+
 
 @unittest.skipUnless((REPO / "pcs_experiment/juliet_locate_cwe/cases.parquet").exists(), "paper data not available")
 class TestPaperParity(unittest.TestCase):

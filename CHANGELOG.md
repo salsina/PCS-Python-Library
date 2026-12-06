@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0
+
+**Changed**
+- New default prompts for the text rewrites M1-M3. Each asks for one meaning-preserving edit in every eligible
+  sentence and lists the safe forms; a judge model found the meaning kept in 96% (M1), 84% (M2) and 98% (M3) of 50
+  rewrites each. The prompts of 2.0.0 stay available as `mr_prompts="original"` (`--mr-prompts original`).
+- Recommended rewriter: `openai/gpt-6-luna` with no temperature, reasoning off and `max_tokens=1500`
+  (`transforms.REWRITER_MODEL`, `transforms.REWRITER_SETTINGS`). The command line uses it by default
+  (was LLaMA-3.1-8B at temperature 0.2); `--rewriter-temperature` and `--rewriter-max-tokens` change the settings.
+- Author order in the package metadata now follows the paper (and LICENSE): Sina Salimian, Anik Islam, Gias Uddin,
+  Shaina Raza, Henry Leung.
+
 ## 2.0.0
 
 A rewrite that extends PCS from text classification to source code.

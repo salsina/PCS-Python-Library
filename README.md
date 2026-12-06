@@ -61,7 +61,8 @@ from pcs_annotator import PCS
 from pcs_annotator.backends import OpenAICompatible
 from pcs_annotator.tasks import NEWS_PROMPT, TextClassification
 
-rewriter = OpenAICompatible("meta-llama/llama-3.1-8b-instruct", temperature=0.2, max_tokens=800)
+off = {"reasoning": {"enabled": False}}
+rewriter = OpenAICompatible("openai/gpt-6-luna", temperature=None, max_tokens=1500, extra=off)
 annotators = [
     OpenAICompatible("anthropic/claude-haiku-5.5", temperature=None, max_tokens=160, name="haiku"),
     OpenAICompatible("deepseek/deepseek-v4.1-flash", temperature=1.0, max_tokens=32, name="deepseek"),
@@ -150,9 +151,15 @@ The key is read from an environment variable (or a `.env` file loaded by your ow
 ## 🔹 Text Mutator (`rewriter`)
 Determines the LLM that writes the text rewrites M1–M3. The code tasks need no rewriter, because their rewrites are
 rule-based.
-* **Recommended Model**: `"meta-llama/llama-3.1-8b-instruct"` at temperature 0.2, as in the paper.
+* **Recommended Model**: `"openai/gpt-6-luna"` with no temperature, reasoning off and `max_tokens=1500`, as in the
+  paper (`pcs_annotator.transforms.REWRITER_MODEL` and `REWRITER_SETTINGS`).
+* **Prompts**: each prompt asks for one meaning-preserving edit in every eligible sentence and lists the safe forms
+  (M1 voice change, M2 double negation such as "did not fail to", M3 true synonyms). A judge model found the meaning
+  kept in 96% (M1), 84% (M2) and 98% (M3) of 50 rewrites each.
 * **Customization**:
    * Pass any model as `rewriter=`. With a cache, each text is rewritten only once.
+   * `TextClassification(..., mr_prompts="original")` uses the prompts of version 2.0.0 (written for
+     `"meta-llama/llama-3.1-8b-instruct"` at temperature 0.2). On the command line: `--mr-prompts original`.
 
 ## ⚙️ Weights (`weights` and `calibrate`)
 

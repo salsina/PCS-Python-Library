@@ -14,8 +14,8 @@ haiku = OpenAICompatible("anthropic/claude-haiku-5.5", temperature=None, max_tok
 deepseek = OpenAICompatible("deepseek/deepseek-v4.1-flash", max_tokens=32, extra=off, cache=cache, budget=budget,
                             name="deepseek")
 
-# 1. Text classification: M1-M3 written by LLaMA-3.1-8B at temperature 0.2
-rewriter = OpenAICompatible("meta-llama/llama-3.1-8b-instruct", temperature=0.2, max_tokens=800, cache=cache,
+# 1. Text classification: M1-M3 written by GPT-6 Luna (no temperature, reasoning off, as in the paper)
+rewriter = OpenAICompatible("openai/gpt-6-luna", temperature=None, max_tokens=1500, extra=off, cache=cache,
                             budget=budget, name="rewriter")
 news = PCS(TextClassification(["Fake", "Real"], NEWS_PROMPT, rewriter=rewriter), haiku)
 print(news.predict("Aliens landed in New York yesterday, officials confirmed."))
