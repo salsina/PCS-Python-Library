@@ -40,16 +40,18 @@ def parse_label(raw: Optional[str], labels: Sequence[str]) -> Optional[str]:
 class TextClassification(ClassificationTask):
     """Label a text. ``prompt`` must contain {text} and ask for <label>...</label>.
 
-    transforms: by default M1-M3 written by ``rewriter`` (the paper: LLaMA-3.1-8B-Instruct, temperature 0.2)."""
+    transforms: by default M1-M3 written by ``rewriter`` (recommended: GPT-6 Luna, see transforms.text.REWRITER_MODEL).
+    mr_prompts: "default" (the paper's prompts) or "original" (the prompts of version 2.0.0)."""
 
     name = "text_classification"
 
     def __init__(self, labels: Sequence[str], prompt: str, rewriter: Optional[Backend] = None,
-                 transforms: Optional[Sequence[Transform]] = None, system: Optional[str] = None):
+                 transforms: Optional[Sequence[Transform]] = None, system: Optional[str] = None,
+                 mr_prompts: str = "default"):
         if transforms is None:
             if rewriter is None:
                 raise ValueError("give a rewriter backend for M1-M3, or your own transforms")
-            transforms = text_transforms(rewriter)
+            transforms = text_transforms(rewriter, prompts=mr_prompts)
         if "{text}" not in prompt:
             raise ValueError("the prompt must contain {text}")
         super().__init__(labels, transforms)

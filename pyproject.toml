@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pcs-annotator"
-version = "2.0.0"
+version = "2.1.0"
 description = "Perceived Confidence Scoring (PCS) for black-box LLMs on text classification, C/C++ vulnerability classification and C/C++ bug localization"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [
-    { name = "Anik Islam" },
     { name = "Sina Salimian" },
+    { name = "Anik Islam" },
     { name = "Gias Uddin" },
     { name = "Shaina Raza" },
     { name = "Henry Leung" },

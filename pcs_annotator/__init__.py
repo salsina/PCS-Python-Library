@@ -10,6 +10,6 @@
 from .core import Result, Weights, fit_joint, fit_single, majority, multi_predict, multi_scores, predict, scores
 from .pcs import PCS, Collected
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 __all__ = ["PCS", "Collected", "Result", "Weights", "fit_joint", "fit_single", "majority", "multi_predict",
            "multi_scores", "predict", "scores", "__version__"]

@@ -20,6 +20,7 @@ from .backends import OPENROUTER, Budget, Cache, OpenAICompatible
 from .core.weights import Weights
 from .pcs import PCS
 from .tasks import NEWS_PROMPT, SENTIMENT_PROMPT, BugLocalization, TextClassification, VulnClassification
+from .transforms.text import PROMPT_SETS, REWRITER_MODEL
 
 PRESETS = {"news": (NEWS_PROMPT, ["Fake", "Real"]), "sentiment": (SENTIMENT_PROMPT, ["Positive", "Negative", "Neutral"])}
 
@@ -36,9 +37,11 @@ def build(a):
         labels = a.labels or labels
         if not prompt or not labels:
             sys.exit("text tasks need --preset, or --prompt and --labels")
-        rewriter = OpenAICompatible(a.rewriter, base_url=a.base_url, api_key_env=a.key_env, temperature=0.2,
-                                    max_tokens=800, extra=extra, cache=cache, budget=budget, name="rewriter")
-        task = TextClassification(labels, prompt, rewriter=rewriter)
+        rw_extra = extra or ({"reasoning": {"enabled": False}} if a.base_url == OPENROUTER else {})
+        rewriter = OpenAICompatible(a.rewriter, base_url=a.base_url, api_key_env=a.key_env,
+                                    temperature=a.rewriter_temperature, max_tokens=a.rewriter_max_tokens,
+                                    extra=rw_extra, cache=cache, budget=budget, name="rewriter")
+        task = TextClassification(labels, prompt, rewriter=rewriter, mr_prompts=a.mr_prompts)
     elif a.task == "vuln":
         task = VulnClassification(braces_first=not a.swap_only, lang=a.lang)
     else:
@@ -74,7 +77,11 @@ def main(argv=None):
         p.add_argument("--preset", choices=list(PRESETS))
         p.add_argument("--prompt")
         p.add_argument("--labels", nargs="+")
-        p.add_argument("--rewriter", default="meta-llama/llama-3.1-8b-instruct")
+        p.add_argument("--rewriter", default=REWRITER_MODEL, help="model that writes the text rewrites M1-M3")
+        p.add_argument("--rewriter-temperature", type=float, default=None, help="default: omitted (GPT-6 Luna)")
+        p.add_argument("--rewriter-max-tokens", type=int, default=1500)
+        p.add_argument("--mr-prompts", choices=list(PROMPT_SETS), default="default",
+                       help="M1-M3 prompts: default, or original (version 2.0.0, with LLaMA-3.1-8B at temperature 0.2)")
         p.add_argument("--data", help="JSONL file")
         if name == "predict":
             p.add_argument("--input", help="a single input file (C function or text)")

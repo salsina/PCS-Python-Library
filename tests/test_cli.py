@@ -43,6 +43,34 @@ class TestCLI(unittest.TestCase):
         self.assertEqual((r["prediction"], r["confidence"]), (None, 0.0))   # unreadable label -> confidence 0
         self.assertEqual(len(srv.requests), n_before)                       # same prompts: served from the cache
 
+    def test_text_rewriter_defaults(self):
+        srv = FakeServer()
+        out = self.run_cli("predict", "--task", "text", "--preset", "news", "--model", "m", "--base-url", srv.url,
+                           "--key-env", "PCS_TEST_KEY", "--cache", "", "--input", str(self._text_file()))
+        srv.close()
+        self.assertEqual(json.loads(out.splitlines()[0])["prediction"], "Real")
+        rw = [r["body"] for r in srv.requests if r["body"]["model"] == "openai/gpt-6-luna"]
+        self.assertEqual(len(rw), 3)                                        # M1-M3, once each
+        self.assertTrue(all("temperature" not in b and b["max_tokens"] == 1500 for b in rw))
+        self.assertIn("every eligible sentence", rw[0]["messages"][0]["content"])
+
+    def test_original_prompts_option(self):
+        srv = FakeServer()
+        self.run_cli("predict", "--task", "text", "--preset", "news", "--model", "m", "--base-url", srv.url,
+                     "--key-env", "PCS_TEST_KEY", "--cache", "", "--input", str(self._text_file()),
+                     "--mr-prompts", "original", "--rewriter", "meta-llama/llama-3.1-8b-instruct",
+                     "--rewriter-temperature", "0.2", "--rewriter-max-tokens", "800")
+        srv.close()
+        rw = [r["body"] for r in srv.requests if r["body"]["model"] == "meta-llama/llama-3.1-8b-instruct"]
+        self.assertEqual(len(rw), 3)
+        self.assertTrue(all(b["temperature"] == 0.2 and b["max_tokens"] == 800 for b in rw))
+        self.assertTrue(rw[0]["messages"][0]["content"].startswith("Review the text below"))
+
+    def _text_file(self):
+        p = self.d / "t.txt"
+        p.write_text("The committee approved the plan.")
+        return p
+
 
 if __name__ == "__main__":
     unittest.main()
