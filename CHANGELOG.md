@@ -1,0 +1,30 @@
+# Changelog
+
+## 2.0.0
+
+A rewrite that extends PCS from text classification to source code.
+
+**New**
+- Three built-in tasks: text classification, C/C++ vulnerability classification and C/C++ bug localization.
+- Eight program rewrites for C and C++ (M4-M11), built on tree-sitter and checked for behaviour preservation with
+  gcc and g++, and line alignment, so answers that refer to lines of the input can be compared across rewrites.
+- A `Task` interface: a new task needs only its answer space, rewrites, alignment and ground truth.
+- Equal weights by default, so no labelled data is needed. Fitted weights use constrained least squares, which
+  replaces the genetic algorithm.
+- Several models with shared version weights and model weights.
+- Any OpenAI-compatible endpoint (OpenRouter, OpenAI, Groq, vLLM, Ollama), with a reply cache, resume and a
+  spending cap.
+- `pcs_annotator.eval`: AUROC, ECE, Brier, paired cluster bootstrap, recalibration, and the baselines
+  self-consistency, SPUQ, BSDetector, SelfCheckGPT and verbalized 1S top-2.
+- `pcs-annotator` command line.
+
+**Removed**
+- The 0.x interface `PCS(prompt=..., dataset_path=..., annotators=...)` and the LangChain dependency.
+
+**Fixed (compared with 0.2.3)**
+- "Not vulnerable" is no longer read as "Vulnerable".
+- Custom rewrites are used, not only registered.
+
+## 0.2.3 and earlier
+
+Text classification with three LLM-written rewrites (see the GitHub history).
